@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Envía ficheros EPUB directamente a tu cuenta de Kindle desde el móvil o la web.">
+  <meta name="theme-color" content="#1e3a5f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SendToKindle">
+  <title>SendToKindle</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./iconos/icono.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./iconos/icono-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./iconos/apple-touch-icon.png">
+  <link rel="stylesheet" href="./estilos.css">
+</head>
+<body>
+  <div class="contenedor">
+    <!-- Cabecera principal -->
+    <header class="cabecera">
+      <div class="marca">
+        <img src="./iconos/icono.svg" alt="" class="marca-icono" width="44" height="44">
+        <div>
+          <h1 class="marca-titulo">SendToKindle</h1>
+          <p class="marca-subtitulo">Envía tus EPUB a tu Kindle en segundos</p>
+        </div>
+      </div>
+
+      <div class="acciones-cabecera">
+        <button id="botonTema" class="boton-icono" type="button" title="Cambiar tema" aria-label="Cambiar tema claro u oscuro">
+          <span id="iconoTema" aria-hidden="true">🌙</span>
+        </button>
+        <button id="botonAbrirAjustes" class="boton-icono" type="button" title="Ajustes" aria-label="Abrir ajustes">
+          <span aria-hidden="true">⚙️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Aviso de instalación PWA (Android / escritorio compatible) -->
+    <section id="avisoInstalacion" class="aviso-instalacion oculto" aria-label="Instalar aplicación">
+      <div class="aviso-instalacion-texto">
+        <strong>Instalar como aplicación</strong>
+        <span>Añade SendToKindle a tu pantalla de inicio para usarla más rápido.</span>
+      </div>
+      <div class="aviso-instalacion-botones">
+        <button id="botonInstalar" class="boton-primario boton-pequeno" type="button">Instalar</button>
+        <button id="botonCerrarInstalacion" class="boton-texto" type="button" aria-label="Cerrar aviso">Ahora no</button>
+      </div>
+    </section>
+
+    <!-- Aviso discreto si falta configuración inicial -->
+    <section id="avisoConfiguracion" class="aviso-alerta oculto" role="alert">
+      <div>
+        <strong>Falta la configuración inicial.</strong>
+        <span>Introduce la URL de tu Google Apps Script y tu token personal en Ajustes.</span>
+      </div>
+      <button id="botonIrAjustes" class="boton-secundario boton-pequeno" type="button">Configurar</button>
+    </section>
+
+    <main>
+      <!-- Tarjeta principal de envío -->
+      <section class="tarjeta" aria-labelledby="tituloEnvio">
+        <div class="tarjeta-cabecera">
+          <h2 id="tituloEnvio">Enviar fichero EPUB</h2>
+          <span id="etiquetaEstadoConfig" class="insignia insignia-pendiente">Sin configurar</span>
+        </div>
+
+        <form id="formularioEnvio" novalidate>
+          <!-- Selector y zona de arrastrar y soltar -->
+          <div class="campo">
+            <label for="entradaArchivo">Fichero EPUB</label>
+            <div id="zonaArchivo" class="zona-archivo" tabindex="0" role="button" aria-label="Seleccionar o arrastrar fichero EPUB">
+              <input id="entradaArchivo" type="file" accept=".epub,application/epub+zip" class="entrada-oculta">
+              <div id="contenidoVacioZona" class="zona-vacia">
+                <span class="zona-icono" aria-hidden="true">📚</span>
+                <p class="zona-titulo">Toca para elegir un archivo <code>.epub</code></p>
+                <p class="zona-ayuda">También puedes arrastrarlo aquí (máximo 18 MB)</p>
+              </div>
+              <div id="contenidoArchivoSeleccionado" class="archivo-seleccionado oculto">
+                <div class="archivo-info">
+                  <span class="archivo-icono" aria-hidden="true">📖</span>
+                  <div class="archivo-textos">
+                    <strong id="nombreArchivoSeleccionado"></strong>
+                    <span id="tamanoArchivoSeleccionado"></span>
+                  </div>
+                </div>
+                <button id="botonQuitarArchivo" class="boton-secundario boton-pequeno" type="button">Quitar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label for="entradaDestino">Correo Kindle destino</label>
+            <input
+              id="entradaDestino"
+              type="email"
+              inputmode="email"
+              autocomplete="email"
+              placeholder="tu_usuario@kindle.com"
+              required
+            >
+          </div>
+
+          <div class="campo">
+            <label for="entradaAsunto">Asunto <span class="etiqueta-opcional">(opcional)</span></label>
+            <input
+              id="entradaAsunto"
+              type="text"
+              maxlength="120"
+              placeholder="Se usará el nombre del fichero si lo dejas vacío"
+            >
+          </div>
+
+          <button id="botonEnviar" class="boton-primario boton-ancho" type="submit">
+            <span id="textoBotonEnviar">Enviar a Kindle</span>
+          </button>
+
+          <div id="mensajeEstado" class="mensaje oculto" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <!-- Historial reciente guardado en el dispositivo -->
+      <section class="tarjeta" aria-labelledby="tituloHistorial">
+        <div class="tarjeta-cabecera">
+          <h2 id="tituloHistorial">Envíos recientes</h2>
+          <button id="botonLimpiarHistorial" class="boton-texto oculto" type="button">Limpiar</button>
+        </div>
+        <p id="historialVacio" class="texto-tenue">Todavía no has realizado ningún envío desde este dispositivo.</p>
+        <ul id="listaHistorial" class="lista-historial"></ul>
+      </section>
+
+      <!-- Ayuda breve para iOS -->
+      <p id="ayudaIos" class="nota-pie oculto">
+        En iPhone o iPad: pulsa el botón <strong>Compartir</strong> en Safari y elige <strong>Añadir a pantalla de inicio</strong>.
+      </p>
+    </main>
+
+    <footer class="pie">
+      <p>Tus credenciales se guardan únicamente en este navegador.</p>
+      <p>
+        <a href="https://github.com/motxitron/sendtokindle" target="_blank" rel="noopener noreferrer">
+          Ver repositorio y guía en GitHub
+        </a>
+      </p>
+    </footer>
+  </div>
+
+  <!-- Diálogo modal de Ajustes -->
+  <dialog id="modalAjustes" class="modal" aria-labelledby="tituloAjustes">
+    <form id="formularioAjustes" class="modal-contenido" method="dialog" novalidate>
+      <div class="modal-cabecera">
+        <h2 id="tituloAjustes">Ajustes de conexión</h2>
+        <button id="botonCerrarAjustes" class="boton-icono" type="button" aria-label="Cerrar ajustes">✕</button>
+      </div>
+
+      <p class="texto-tenue">
+        Estos datos solo se almacenan en el <code>localStorage</code> de tu dispositivo y nunca se suben al repositorio.
+      </p>
+
+      <div class="campo">
+        <label for="entradaUrlScript">URL de la Web App (Google Apps Script)</label>
+        <input
+          id="entradaUrlScript"
+          type="url"
+          placeholder="https://script.google.com/macros/s/.../exec"
+          required
+        >
+      </div>
+
+      <div class="campo">
+        <label for="entradaToken">Token secreto personal</label>
+        <div class="grupo-campo-boton">
+          <input
+            id="entradaToken"
+            type="password"
+            autocomplete="off"
+            placeholder="El valor de TOKEN_SECRETO en Apps Script"
+            required
+          >
+          <button id="botonMostrarToken" class="boton-secundario boton-pequeno" type="button">Ver</button>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="entradaDestinoDefecto">Correo Kindle por defecto</label>
+        <input
+          id="entradaDestinoDefecto"
+          type="email"
+          inputmode="email"
+          placeholder="tu_usuario@kindle.com"
+        >
+      </div>
+
+      <div id="mensajeAjustes" class="mensaje oculto" role="status" aria-live="polite"></div>
+
+      <div class="modal-acciones">
+        <button id="botonProbarConexion" class="boton-secundario" type="button">Probar conexión</button>
+        <button id="botonGuardarAjustes" class="boton-primario" type="submit">Guardar</button>
+      </div>
+
+      <div class="modal-pie">
+        <div class="modal-respaldo">
+          <button id="botonExportarAjustes" class="boton-texto" type="button">Exportar JSON</button>
+          <button id="botonImportarAjustes" class="boton-texto" type="button">Importar JSON</button>
+          <input id="entradaImportarAjustes" type="file" accept=".json,application/json" class="entrada-oculta">
+        </div>
+        <button id="botonBorrarAjustes" class="boton-texto texto-peligro" type="button">Borrar local</button>
+      </div>
+      <p class="nota-seguridad">
+        Si usas Tor Browser, ten en cuenta que suele borrar el <code>localStorage</code> al cerrar la ventana. Puedes guardar tu configuración en un JSON local (no lo subas nunca a GitHub porque incluye tu token).
+      </p>
+    </form>
+  </dialog>
+
+  <noscript>
+    <p class="aviso-noscript">
+      SendToKindle necesita JavaScript para leer el fichero EPUB y enviarlo. En Tor Browser, usa el nivel de seguridad <strong>Estándar</strong> o <strong>Más seguro</strong>.
+    </p>
+  </noscript>
+  <script src="./app.js" defer></script>
+</body>
+</html>

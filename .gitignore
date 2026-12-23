@@ -1,0 +1,15 @@
+# Archivos temporales y del sistema
+_sitio/
+.DS_Store
+Thumbs.db
+desktop.db
+*.log
+
+# Configuración local de editores
+.vscode/
+.idea/
+
+# Secretos locales (nunca subir credenciales)
+.env
+.env.*
+*.secret

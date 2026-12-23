@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="SendToKindle">
+  <defs>
+    <linearGradient id="fondo" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e3a5f"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="papel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="104" fill="url(#fondo)"/>
+  <!-- Libro / eReader -->
+  <rect x="128" y="96" width="256" height="320" rx="28" fill="url(#papel)"/>
+  <rect x="152" y="128" width="208" height="224" rx="10" fill="#0f172a"/>
+  <!-- Líneas de texto -->
+  <rect x="180" y="164" width="110" height="14" rx="7" fill="#5eead4"/>
+  <rect x="180" y="198" width="152" height="10" rx="5" fill="#94a3b8"/>
+  <rect x="180" y="222" width="136" height="10" rx="5" fill="#94a3b8"/>
+  <rect x="180" y="246" width="146" height="10" rx="5" fill="#94a3b8"/>
+  <!-- Flecha de envío -->
+  <circle cx="348" cy="348" r="76" fill="#f59e0b"/>
+  <path d="M312 348 L374 316 L354 388 L338 358 Z" fill="#0f172a"/>
+  <!-- Botón inferior del lector -->
+  <circle cx="256" cy="384" r="14" fill="#cbd5e1"/>
+</svg>
